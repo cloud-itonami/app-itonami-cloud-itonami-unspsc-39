@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,290 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objDiagnosticVisit = defineObject({
-  apiName: "DiagnosticVisit",
-  displayName: "Diagnostic Visit",
-  pluralDisplayName: "Diagnostic Visits",
-  description: "A scheduled field visit where an inspection robot or electrician performs panel or charger fault detection at a customer site.",
-  primaryKeyPropertyApiName: "visitId",
-  titlePropertyApiName: "visitId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objUnspsc39SchemeEntry = defineObject({
+  apiName: "Unspsc39SchemeEntry",
+  displayName: "UNSPSC-39 Scheme Entry",
+  pluralDisplayName: "UNSPSC-39 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (UNSPSC-39).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    visitId: str(),
-    scheduledDate: ts(),
-    status: str(),
-    robotAssigned: bool(),
-    technicianId: str(),
-    robotId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objElectricalCircuit = defineObject({
-  apiName: "ElectricalCircuit",
-  displayName: "Electrical Circuit",
-  pluralDisplayName: "Electrical Circuits",
-  description: "An electrical circuit record representing a solar panel array, EV charger, or grid interconnection point under governance.",
-  primaryKeyPropertyApiName: "circuitId",
-  titlePropertyApiName: "circuitId",
+export const objUnspsc39ConceptNode = defineObject({
+  apiName: "Unspsc39ConceptNode",
+  displayName: "UNSPSC-39 Concept Node",
+  pluralDisplayName: "UNSPSC-39 Concept Nodes",
+  description: "Deterministic classification node implementing oac.HinmokuBoekiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    circuitId: str(),
-    voltageRating: dbl(),
-    commissioningStatus: str(),
-    gridInterconnected: bool(),
-    lastInspectionDate: ts(),
-    visitId: str(),
-    siteId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDiagnosticReading = defineObject({
-  apiName: "DiagnosticReading",
-  displayName: "Diagnostic Reading",
-  pluralDisplayName: "Diagnostic Readings",
-  description: "A single diagnostic data point logged by an inspection robot or technician during a visit.",
-  primaryKeyPropertyApiName: "readingId",
-  titlePropertyApiName: "readingId",
+export const objUnspsc39CrosswalkEdge = defineObject({
+  apiName: "Unspsc39CrosswalkEdge",
+  displayName: "UNSPSC-39 Crosswalk Edge",
+  pluralDisplayName: "UNSPSC-39 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting UNSPSC-39 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    readingId: str(),
-    measuredValue: dbl(),
-    unitOfMeasure: str(),
-    safetyConcern: bool(),
-    loggedAt: ts(),
-    visitId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCommissioningRecord = defineObject({
-  apiName: "CommissioningRecord",
-  displayName: "Commissioning Record",
-  pluralDisplayName: "Commissioning Records",
-  description: "An auditable record of the commissioning process for an electrical circuit, coordinated by the install-and-diagnostics operator.",
-  primaryKeyPropertyApiName: "recordId",
-  titlePropertyApiName: "recordId",
+export const objUnspsc39Receipt = defineObject({
+  apiName: "Unspsc39Receipt",
+  displayName: "UNSPSC-39 Yataverse Receipt",
+  pluralDisplayName: "UNSPSC-39 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for UNSPSC-39.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    recordId: str(),
-    submittedAt: ts(),
-    governorApproval: bool(),
-    auditLedgerEntry: str(),
-    reviewerId: str(),
-    circuitId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objInspectionRobot = defineObject({
-  apiName: "InspectionRobot",
-  displayName: "Inspection Robot",
-  pluralDisplayName: "Inspection Robots",
-  description: "An autonomous inspection robot used for panel and charger fault detection under governor-gated control.",
-  primaryKeyPropertyApiName: "robotId",
-  titlePropertyApiName: "robotId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    robotId: str(),
-    model: str(),
-    calibratedAt: ts(),
-    active: bool(),
-    batteryLevel: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCustomerSite = defineObject({
-  apiName: "CustomerSite",
-  displayName: "Customer Site",
-  pluralDisplayName: "Customer Sites",
-  description: "A physical location where solar panel or EV-charging installation and diagnostics work is performed.",
-  primaryKeyPropertyApiName: "siteId",
-  titlePropertyApiName: "siteId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    siteId: str(),
-    siteName: str(),
-    address: str(),
-    installationType: str(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkVisitToCircuit = defineLink({
-  apiName: "visitToCircuit",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objDiagnosticVisit,
+    object: objUnspsc39SchemeEntry,
     metadata: {
-      apiName: "circuitRecords",
-      displayName: "circuitRecords",
-      pluralDisplayName: "circuitRecords",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objElectricalCircuit,
+    object: objUnspsc39ConceptNode,
     metadata: {
-      apiName: "visitRecords",
-      displayName: "visitRecords",
-      pluralDisplayName: "visitRecords",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "visitId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkVisitToReading = defineLink({
-  apiName: "visitToReading",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objDiagnosticVisit,
+    object: objUnspsc39ConceptNode,
     metadata: {
-      apiName: "readingRecords",
-      displayName: "readingRecords",
-      pluralDisplayName: "readingRecords",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDiagnosticReading,
+    object: objUnspsc39CrosswalkEdge,
     metadata: {
-      apiName: "visitRecord",
-      displayName: "visitRecord",
-      pluralDisplayName: "visitRecord",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "visitId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkCircuitToCommissioning = defineLink({
-  apiName: "circuitToCommissioning",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objElectricalCircuit,
+    object: objUnspsc39SchemeEntry,
     metadata: {
-      apiName: "commissioningRecords",
-      displayName: "commissioningRecords",
-      pluralDisplayName: "commissioningRecords",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCommissioningRecord,
+    object: objUnspsc39Receipt,
     metadata: {
-      apiName: "circuitRecord",
-      displayName: "circuitRecord",
-      pluralDisplayName: "circuitRecord",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "circuitId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRobotToVisit = defineLink({
-  apiName: "robotToVisit",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "unspsc39ToRepositoryAnchor",
   one: {
-    object: objInspectionRobot,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "visitRecords",
-      displayName: "visitRecords",
-      pluralDisplayName: "visitRecords",
+      apiName: "unspsc39GovernedRecords",
+      displayName: "unspsc39GovernedRecords",
+      pluralDisplayName: "unspsc39GovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDiagnosticVisit,
+    object: objUnspsc39SchemeEntry,
     metadata: {
-      apiName: "robotRecord",
-      displayName: "robotRecord",
-      pluralDisplayName: "robotRecord",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "robotId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkSiteToCircuit = defineLink({
-  apiName: "siteToCircuit",
+export const linkToCanonicalParent = defineLink({
+  apiName: "unspsc39ToCanonicalParent",
   one: {
-    object: objCustomerSite,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "circuitRecords",
-      displayName: "circuitRecords",
-      pluralDisplayName: "circuitRecords",
+      apiName: "unspsc39SchemeItems",
+      displayName: "unspsc39SchemeItems",
+      pluralDisplayName: "unspsc39SchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objElectricalCircuit,
+    object: objUnspsc39SchemeEntry,
     metadata: {
-      apiName: "siteRecord",
-      displayName: "siteRecord",
-      pluralDisplayName: "siteRecord",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "siteId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionLogDiagnosticReading = defineCreateObjectAction({
-  objectType: objDiagnosticReading,
-  apiName: "log-diagnostic-reading",
-  displayName: "Log Diagnostic Reading",
-  description: "Log a new diagnostic reading from an inspection robot or technician during an active visit, including safety-concern flagging.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objUnspsc39SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm UNSPSC-39 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    readingId: reqStr(),
-    measuredValue: reqDbl(),
-    unitOfMeasure: reqStr(),
-    safetyConcern: reqBool(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -321,17 +363,17 @@ export const actionLogDiagnosticReading = defineCreateObjectAction({
   },
 });
 
-export const actionScheduleInstallVisit = defineCreateObjectAction({
-  objectType: objDiagnosticVisit,
-  apiName: "schedule-install-visit",
-  displayName: "Schedule Install Visit",
-  description: "Create and schedule a new diagnostic or install visit at a customer site, assigning an inspection robot or technician.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objUnspsc39ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a UNSPSC-39 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    visitId: reqStr(),
-    scheduledDate: reqTs(),
-    status: reqStr(),
-    robotAssigned: reqBool(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -340,55 +382,17 @@ export const actionScheduleInstallVisit = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitCommissioningRecord = defineCreateObjectAction({
-  objectType: objCommissioningRecord,
-  apiName: "submit-commissioning-record",
-  displayName: "Submit Commissioning Record",
-  description: "Submit a commissioning record for an electrical circuit to the electrical install governor for approval review.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objUnspsc39CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from UNSPSC-39.",
   status: "active",
   parameterConfiguration: {
-    recordId: reqStr(),
-    submittedAt: reqTs(),
-    governorApproval: reqBool(),
-    auditLedgerEntry: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFlagSafetyConcern = defineCreateObjectAction({
-  objectType: objElectricalCircuit,
-  apiName: "flag-safety-concern",
-  displayName: "Flag Safety Concern",
-  description: "Flag a live-circuit or grid-interconnection safety concern on an electrical circuit requiring immediate attention.",
-  status: "active",
-  parameterConfiguration: {
-    circuitId: reqStr(),
-    voltageRating: reqDbl(),
-    commissioningStatus: reqStr(),
-    gridInterconnected: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCalibrateInspectionRobot = defineCreateObjectAction({
-  objectType: objInspectionRobot,
-  apiName: "calibrate-inspection-robot",
-  displayName: "Calibrate Inspection Robot",
-  description: "Record a calibration event for an inspection robot, updating its calibration timestamp and operational status.",
-  status: "active",
-  parameterConfiguration: {
-    robotId: reqStr(),
-    model: reqStr(),
-    calibratedAt: reqTs(),
-    active: reqBool(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ElectricalCircuit } from './ElectricalCircuit.js';
+import type { Unspsc39ConceptNode } from './Unspsc39ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,37 +15,52 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace CustomerSite {
+export namespace Unspsc39CrosswalkEdge {
   export type PropertyKeys =
-    | 'address'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'installationType'
-    | 'registeredAt'
-    | 'siteId'
-    | 'siteName'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly circuitRecords: ElectricalCircuit.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Unspsc39ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Address'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly address: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CrosswalkEdgeId'
+     */
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -67,27 +82,33 @@ export namespace CustomerSite {
     /**
      *   property status: active
      *
-     *   display name: 'InstallationType'
+     *   display name: 'MappingRelation'
      */
-    readonly installationType: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SiteId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly siteId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SiteName'
+     *   display name: 'TargetConceptCode'
      */
-    readonly siteName: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,35 +124,35 @@ export namespace CustomerSite {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<CustomerSite, CustomerSite.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Unspsc39CrosswalkEdge, Unspsc39CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CustomerSite.Props = keyof CustomerSite.Props,
-  > = $Osdk.Instance<CustomerSite, OPTIONS, K>;
+    K extends keyof Unspsc39CrosswalkEdge.Props = keyof Unspsc39CrosswalkEdge.Props,
+  > = $Osdk.Instance<Unspsc39CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof CustomerSite.Props = keyof CustomerSite.Props,
+    K extends keyof Unspsc39CrosswalkEdge.Props = keyof Unspsc39CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface CustomerSite extends $ObjectTypeDefinition {
+export interface Unspsc39CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'CustomerSite';
-  primaryKeyApiName: 'siteId';
+  apiName: 'Unspsc39CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: CustomerSite.ObjectSet;
-    props: CustomerSite.Props;
-    linksType: CustomerSite.Links;
-    strictProps: CustomerSite.StrictProps;
-    requiredProps: 'siteId';
-    apiName: 'CustomerSite';
-    description: 'A physical location where solar panel or EV-charging installation and diagnostics work is performed.';
-    displayName: 'Customer Site';
+    objectSet: Unspsc39CrosswalkEdge.ObjectSet;
+    props: Unspsc39CrosswalkEdge.Props;
+    linksType: Unspsc39CrosswalkEdge.Links;
+    strictProps: Unspsc39CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Unspsc39CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting UNSPSC-39 concepts to external registries.';
+    displayName: 'UNSPSC-39 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,30 +160,42 @@ export interface CustomerSite extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      circuitRecords: $ObjectMetadata.Link<ElectricalCircuit, true>;
+      sourceConcept: $ObjectMetadata.Link<Unspsc39ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'siteId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Address'
+       *   display name: 'CanonicalTargetId'
        */
-      address: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CrosswalkEdgeId'
+       */
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +217,33 @@ export interface CustomerSite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InstallationType'
+       *   display name: 'MappingRelation'
        */
-      installationType: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SiteId'
+       *   display name: 'RepositoryAnchorId'
        */
-      siteId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SiteName'
+       *   display name: 'TargetConceptCode'
        */
-      siteName: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,21 +257,21 @@ export interface CustomerSite extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.CustomerSite';
+    rid: 'ri.Unspsc39CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'siteId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const CustomerSite = {
+export const Unspsc39CrosswalkEdge = {
   type: 'object',
-  apiName: 'CustomerSite',
+  apiName: 'Unspsc39CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'siteId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.CustomerSite',
+    rid: 'ri.Unspsc39CrosswalkEdge',
   },
-} satisfies CustomerSite & { internalDoNotUseMetadata: { rid: string } } as CustomerSite;
+} satisfies Unspsc39CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Unspsc39CrosswalkEdge;
